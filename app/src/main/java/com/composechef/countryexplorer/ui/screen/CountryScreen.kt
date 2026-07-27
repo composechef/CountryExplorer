@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,13 +24,16 @@ import com.composechef.countryexplorer.model.Country
 
 @Composable
 fun CountryScreen(
+    modifier: Modifier = Modifier
 ) {
-    CountryContent()
+    CountryContent(modifier = modifier)
 }
 
 @Composable
-private fun CountryContent() {
-    Scaffold { innerPadding ->
+private fun CountryContent(
+    modifier: Modifier = Modifier
+) {
+    Scaffold(modifier = modifier) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
