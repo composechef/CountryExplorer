@@ -11,27 +11,51 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.composechef.countryexplorer.data.AppData
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.composechef.countryexplorer.data.CountryApi
+import com.composechef.countryexplorer.data.CountryRepository
+import com.composechef.countryexplorer.data.httpClient
 import com.composechef.countryexplorer.model.Country
 
 @Composable
 fun CountryScreen(
+    modifier: Modifier = Modifier,
+    viewModel: CountryViewModel = viewModel<CountryViewModel>(
+        factory = CountryViewModel.Factory(
+            repository = CountryRepository(
+                api = CountryApi(httpClient)
+            )
+        )
+    )
 ) {
-    CountryContent()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    CountryContent(
+        uiState = uiState,
+        onRetry = viewModel::reloadCountries,
+        modifier = modifier
+    )
 }
 
 @Composable
-private fun CountryContent() {
+private fun CountryContent(
+    uiState: CountryUiState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold { innerPadding ->
         Box(
             modifier = Modifier
@@ -39,9 +63,45 @@ private fun CountryContent() {
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
         ) {
-            CountryList(
-                countries = AppData.countries
-            )
+            when (uiState) {
+                CountryUiState.Loading -> CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+
+                is CountryUiState.Error -> ErrorContent(
+                    message = uiState.message,
+                    onRetry = onRetry
+                )
+
+                is CountryUiState.Success -> CountryList(
+                    countries = uiState.countries
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErrorContent(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.error
+        )
+
+        Button(onClick = onRetry) {
+            Text(text = "Réessayer")
         }
     }
 }
